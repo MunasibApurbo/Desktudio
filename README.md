@@ -21,3 +21,16 @@ Click a device to change how it works. Press <kbd>⌘ 0</kbd> to come back to th
 On the DS21, standalone mode saves changes to the numpad. [Keep your original layout](HELP.md#before-changing-a-layout).
 
 [Setup, privacy and uninstall](HELP.md) · [Releases](https://github.com/MunasibApurbo/Desktudio/releases) · [Report a bug](https://github.com/MunasibApurbo/Desktudio/issues/new/choose)
+
+### Build from source
+
+On an Apple silicon Mac with macOS 26 or later and Xcode 26 or later, run these commands in the repo.
+
+```sh
+bash Scripts/check-release.sh
+open dist/Public/Desktudio.app
+```
+
+The script builds the app and runs offline checks. No hardware is required. The shared interface package lives in `Packages/MunasibSuiteUI`.
+
+[MIT license](LICENSE) · [Asset credits](Resources/ASSET_CREDITS.md)

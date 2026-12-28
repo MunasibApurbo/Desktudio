@@ -1,0 +1,272 @@
+import SwiftUI
+
+/// 16-slot macro editor for the DS21's 471-byte VIA v12 macro buffer.
+struct DS21MacrosView: View {
+    @ObservedObject private var ds21 = DS21Store.shared
+    @StateObject private var recorder = MacroRecorder()
+    @AppStorage("ds21.macroSlot") private var selected = 0
+    @ViewState private var recordingSlot: Int?
+
+    private var slotCount: Int { min(ds21.macroCount, ds21.macros.count) }
+    private var slot: Int { min(selected, max(0, slotCount - 1)) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                slotList.frame(width: 210)
+                Divider()
+                editor
+            }
+            Divider()
+            footer
+        }
+        .buttonBorderShape(.capsule)
+    }
+
+    private var slotList: some View {
+        ScrollView {
+            VStack(spacing: 4) {
+                ForEach(0..<slotCount, id: \.self) { n in
+                    DS21MacroSlotRow(
+                        n: n,
+                        steps: ds21.macros[n],
+                        isSelected: slot == n,
+                        displayName: displayName(n)
+                    ) {
+                        selected = n
+                    }
+                }
+            }
+            .padding(10)
+        }
+        .glassScrollbars(top: 10, bottom: 10, trailing: 3)
+    }
+
+    private func displayName(_ n: Int) -> String {
+        guard n < ds21.macroNames.count else { return "Macro \(n)" }
+        let name = ds21.macroNames[n].trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? "Macro \(n)" : name
+    }
+
+    private var editor: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 10) {
+                    DS21SlotBadge(n: slot, emphasized: true)
+                    TextField("Macro \(slot)", text: Binding(
+                        get: { slot < ds21.macroNames.count ? ds21.macroNames[slot] : "" },
+                        set: { ds21.setMacroName($0, slot: slot) }
+                    ))
+                    .glassField(width: 260)
+                    .disabled(recorder.isRecording || slot >= ds21.macros.count)
+                    .accessibilityLabel("Macro name")
+                }
+                usage
+            }
+            .padding(.horizontal, Space.xl)
+            .padding(.top, Space.l)
+            .padding(.bottom, Space.m)
+
+            Divider()
+
+            if recorder.isRecording {
+                EmptyStateView(
+                    symbol: "record.circle",
+                    title: "Recording",
+                    message: "\(recorder.count) events",
+                    tint: .red
+                )
+                .symbolEffect(.pulse, isActive: recorder.isRecording)
+            } else if slot >= ds21.macros.count || ds21.macros[slot].isEmpty {
+                EmptyStateView(symbol: "text.append", title: "No steps")
+            } else {
+                List {
+                    ForEach($ds21.macros[slot]) { $step in
+                        StepRow(step: $step) {
+                            guard slot < ds21.macros.count else { return }
+                            ds21.macros[slot].removeAll { $0.id == step.id }
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
+                    .onMove { from, to in
+                        guard slot < ds21.macros.count else { return }
+                        ds21.macros[slot].move(fromOffsets: from, toOffset: to)
+                    }
+                }
+                .listStyle(.inset)
+                .scrollContentBackground(.hidden)
+                .glassScrollbars(top: 6, bottom: 6, trailing: 4)
+            }
+
+            Divider()
+
+            HStack(spacing: Space.s) {
+                Menu {
+                    ForEach(MacroStep.Kind.allCases, id: \.self) { kind in
+                        Button(kind.title) {
+                            guard slot < ds21.macros.count else { return }
+                            ds21.macros[slot].append(MacroStep(kind: kind))
+                        }
+                    }
+                } label: {
+                    Label("Add Step", systemImage: "plus")
+                }
+                .menuStyle(.button)
+                .buttonStyle(.glassCapsule(size: .small))
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .disabled(recorder.isRecording || slot >= ds21.macros.count)
+
+                Button {
+                    if recorder.isRecording {
+                        let target = recordingSlot ?? slot
+                        recordingSlot = nil
+                        let recorded = recorder.stop()
+                        if !recorded.isEmpty, target < ds21.macros.count {
+                            ds21.macros[target].append(contentsOf: recorded)
+                        }
+                    } else {
+                        let target = slot
+                        recordingSlot = target
+                        recorder.onAutoStop = { recorded in
+                            recordingSlot = nil
+                            if !recorded.isEmpty, target < ds21.macros.count {
+                                ds21.macros[target].append(contentsOf: recorded)
+                            }
+                        }
+                        recorder.start()
+                    }
+                } label: {
+                    Label(recorder.isRecording ? "Stop Recording" : "Record Typing",
+                          systemImage: recorder.isRecording ? "stop.circle.fill" : "record.circle")
+                }
+                .buttonStyle(.glassCapsule(recorder.isRecording ? .destructive : .standard, size: .small))
+                .disabled(slot >= ds21.macros.count)
+
+                Spacer()
+
+                Button("Clear Steps", role: .destructive) {
+                    guard slot < ds21.macros.count else { return }
+                    ds21.macros[slot] = []
+                }
+                .buttonStyle(.glassCapsule(.destructive, size: .small))
+                .disabled(slot >= ds21.macros.count || ds21.macros[slot].isEmpty || recorder.isRecording)
+            }
+            .padding(.horizontal, Space.xl)
+            .padding(.vertical, Space.m)
+        }
+        .onChange(of: selected) { oldValue, _ in
+            stopRecording(fallbackSlot: oldValue)
+        }
+        .onDisappear {
+            stopRecording(fallbackSlot: slot)
+        }
+    }
+
+    private func stopRecording(fallbackSlot: Int) {
+        if recorder.isRecording {
+            let target = recordingSlot ?? fallbackSlot
+            recordingSlot = nil
+            let recorded = recorder.stop()
+            if !recorded.isEmpty, target < ds21.macros.count {
+                ds21.macros[target].append(contentsOf: recorded)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var usage: some View {
+        let uses = ds21.keysUsingMacro(slot)
+        if !uses.isEmpty {
+            let summary = uses.prefix(4).map { "L\($0.layer) \($0.slot.title)" }.joined(separator: ", ")
+            let suffix = uses.count > 4 ? " +\(uses.count - 4)" : ""
+            Text("\(summary)\(suffix)")
+                .font(.studioMeta)
+                .foregroundStyle(Ink.secondary)
+                .lineLimit(1)
+        }
+    }
+
+    private var footer: some View {
+        HStack(spacing: Space.m) {
+            let used = ds21.macroBytesUsed, capacity = ds21.macroCapacity
+            CapacityBar(fraction: Double(used) / Double(max(capacity, 1)), warning: !ds21.macrosFit)
+                .frame(width: 120)
+            Text(ds21.macrosFit ? "\(used) / \(capacity) B" : "\(used) / \(capacity) B · Over limit")
+                .font(.studioDetail.monospacedDigit())
+                .foregroundStyle(ds21.macrosFit ? Ink.secondary : Color.red)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+            Spacer()
+            if ds21.macrosDirty {
+                Label("Unsaved changes", systemImage: "circle.fill")
+                    .labelStyle(UnsavedLabelStyle())
+                    .font(.studioDetail)
+                    .foregroundStyle(Ink.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            Button("Revert") { ds21.revertMacros() }
+                .buttonStyle(.glassCapsule)
+                .disabled(!ds21.macrosDirty || recorder.isRecording)
+            Button("Save to Numpad") {
+                Task { await ds21.writeMacros() }
+            }
+            .buttonStyle(.glassCapsule(.prominent))
+            .keyboardShortcut("s", modifiers: .command)
+            .disabled(!ds21.isReady || ds21.busy != nil || !ds21.macrosDirty || !ds21.macrosFit || recorder.isRecording)
+        }
+        .padding(.horizontal, Space.xl)
+        .padding(.vertical, Space.m)
+    }
+}
+
+private struct DS21MacroSlotRow: View {
+    let n: Int
+    let steps: [MacroStep]
+    let isSelected: Bool
+    let displayName: String
+    let action: () -> Void
+    @ViewState private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                DS21SlotBadge(n: n, emphasized: isSelected || !steps.isEmpty)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(displayName)
+                        .font(.studioBody.weight(.medium))
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(1)
+                    Text(MacroCodec.summary(steps))
+                        .font(.studioMeta)
+                        .foregroundStyle(Ink.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Space.row)
+            .padding(.vertical, 6)
+            .frame(minHeight: Hit.row)
+            .glassSelectable(RoundedRectangle(cornerRadius: Corner.control, style: .continuous), selected: isSelected, hovering: hovering)
+            .contentShape(RoundedRectangle(cornerRadius: Corner.control, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .onHover { hovering = $0 }
+    }
+}
+
+private struct DS21SlotBadge: View {
+    let n: Int
+    var emphasized = false
+
+    var body: some View {
+        Text("M\(n)")
+            .font(.system(.callout, design: .monospaced).weight(.semibold))
+            .foregroundStyle(emphasized ? Color.primary : Ink.secondary)
+            .frame(width: 38, height: 26)
+            .nestedSurface(Capsule(), role: emphasized ? .control : .track)
+    }
+}

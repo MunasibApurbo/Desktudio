@@ -5,12 +5,12 @@ let package = Package(
     name: "Desktudio",
     platforms: [.macOS("26.0")],
     dependencies: [
-        .package(path: "Packages/MunasibSuiteUI")
+        .package(path: "SuiteColors")
     ],
     targets: [
         .executableTarget(
             name: "Desktudio",
-            dependencies: ["MunasibSuiteUI"],
+            dependencies: ["SuiteColors"],
             path: "Sources/Desktudio"
         )
     ]

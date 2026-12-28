@@ -31,6 +31,6 @@ bash Scripts/check-release.sh
 open dist/Public/Desktudio.app
 ```
 
-The script builds the app and runs offline checks. No hardware is required. The shared interface package lives in `Packages/MunasibSuiteUI`.
+The script builds the app and runs offline checks. No hardware is required. The shared interface package lives in `SuiteColors`.
 
 [MIT license](LICENSE) · [Asset credits](Resources/ASSET_CREDITS.md)

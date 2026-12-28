@@ -1,6 +1,6 @@
 import AppKit
 import ImageIO
-import MunasibSuiteUI
+import SuiteColors
 import SwiftUI
 import simd
 

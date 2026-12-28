@@ -1,4 +1,4 @@
-@_exported import MunasibSuiteUI
+@_exported import SuiteColors
 import SwiftUI
 import AppKit
 

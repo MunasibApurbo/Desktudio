@@ -1,6 +1,10 @@
 <p align="center"><img src="assets/icon.png" width="72" alt=""></p>
 <h1 align="center">Desktudio</h1>
 
+[**Download the 2.1 preview**](https://github.com/MunasibApurbo/Desktudio/releases/download/v2.1-preview.216/Desktudio-2.1.dmg) · Apple silicon · macOS 26 or later
+
+This build hasn’t been notarized by Apple. [macOS may block it from opening.](https://support.apple.com/en-us/102445)
+
 I wanted to remap a few keys on my Mac. Somehow I ended up modelling the whole desk.
 
 <picture>
@@ -15,7 +19,5 @@ Click a device to change how it works. Press <kbd>⌘ 0</kbd> to come back to th
 - **⌘ 3 · MCHOSE G7** — Tune pointer speed, scrolling and button shortcuts.
 
 On the DS21, standalone mode saves changes to the numpad. [Keep your original layout](HELP.md#before-changing-a-layout).
-
-Apple silicon · macOS 26 or later · First release in progress
 
 [Setup, privacy and uninstall](HELP.md) · [Releases](https://github.com/MunasibApurbo/Desktudio/releases) · [Report a bug](https://github.com/MunasibApurbo/Desktudio/issues/new/choose)

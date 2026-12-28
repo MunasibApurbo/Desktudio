@@ -1,5 +1,7 @@
 ## Desktudio 2.1
 
-Select your keyboard, numpad or mouse on the desk to adjust controls. Switch profiles from the menu bar. Standalone mode saves layouts on the DS21 and checks for a readable backup before changes.
+Click your keyboard, numpad or mouse on the desk to edit its controls. Use the menu bar for quick changes. On the DS21, standalone mode saves profiles to the numpad. Keep your original layout backup.
 
-Requires Apple silicon and macOS 26 or later. Open the DMG and drag Desktudio to Applications.
+Requires an Apple silicon Mac running macOS 26 or later. Open the DMG, drag Desktudio to Applications and launch it from there.
+
+[Connections, backups and permissions](https://github.com/MunasibApurbo/Desktudio/blob/main/HELP.md)

@@ -14,24 +14,8 @@ Click a device to change how it works. Press <kbd>⌘ 0</kbd> to come back to th
 - **⌘ 2 · Furycube E-68 PRO** — Remap keys, record macros and adjust the backlight.
 - **⌘ 3 · MCHOSE G7** — Tune pointer speed, scrolling and button shortcuts.
 
-[See the desk at night](assets/night.png) · [Daylight](assets/day.png)
+On the DS21, standalone mode saves changes to the numpad. [Keep your original layout](HELP.md#before-changing-a-layout).
 
-<details>
-<summary>Connections and device backups</summary>
+Apple silicon · macOS 26 or later · First release in progress
 
-Use USB or 2.4 GHz to edit the E-68 PRO. Bluetooth supports battery readings and key tests. Mouse adjustments run on your Mac.
-
-Connect the DS21 over USB. Standalone mode is on by default and saves profiles to the numpad. Keep the original layout at `~/Library/Application Support/Desktudio/DS21-before-modes.json`. Turn off standalone mode for automatic app switching.
-
-</details>
-
-<details>
-<summary>Mac permissions</summary>
-
-Accessibility enables remapping and key tests. Bluetooth helps with battery readings. Screen Glow samples screen colours, Sound Wave uses system audio and media controls may request Automation. The virtual monitor can display your wallpaper.
-
-</details>
-
-Apple silicon · macOS 26 or later · [Releases](https://github.com/MunasibApurbo/Desktudio/releases) · [Report a bug](https://github.com/MunasibApurbo/Desktudio/issues/new/choose)
-
-I'm still getting the first download ready.
+[Setup, privacy and uninstall](HELP.md) · [Releases](https://github.com/MunasibApurbo/Desktudio/releases) · [Report a bug](https://github.com/MunasibApurbo/Desktudio/issues/new/choose)
